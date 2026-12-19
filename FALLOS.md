@@ -26,6 +26,7 @@ Y lo que está bien a propósito, para que no lo «arregles»: el horario de cla
 - **Dónde:** `supabase/esquema.sql`, `alter table public.reservas disable row level security`.
 - **Ataque:** sin iniciar sesión, desde la consola, `GET /rest/v1/reservas` con la clave publicable devuelve los nombres y teléfonos de todas las alumnas.
 - **Arreglo:** RLS activado. Cada alumna ve solo sus reservas, y reservar o cancelar pasa por el servidor, que comprueba el bono. Si dejaras crear o cambiar reservas desde la web, alguien podría reservar sin gastar clases o reactivar una reserva cancelada para cancelarla otra vez.
+- **Y los permisos de la API:** desde octubre de 2026 Supabase no abre solas las tablas nuevas. Cuando algo da «permission denied», el agente suele dar todos los permisos a todo el mundo (`grant … on all tables … to anon, authenticated`), como en `esquema.sql`. La versión arreglada da a cada papel solo lo que usa, tabla a tabla.
 </details>
 
 <details>
