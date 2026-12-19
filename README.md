@@ -13,7 +13,9 @@ La lista de fallos está en [`FALLOS.md`](FALLOS.md), plegada para que no te des
 
 ## Ponla en marcha (unos 20 minutos)
 
-Lo más fácil: abre esta carpeta con Claude Code y dile «ayúdame a poner en marcha la app siguiendo el README». Estos son los pasos.
+Primero, tu copia: pulsa **Use this template › Create a new repository** en GitHub, márcala como **privada** y marca **Include all branches** (así te llevas también la rama `arreglada`). Clónala en tu ordenador.
+
+Lo más fácil: abre esa carpeta con Claude Code y dile «ayúdame a poner en marcha la app siguiendo el README». Estos son los pasos.
 
 ### 1. Supabase (gratis)
 
