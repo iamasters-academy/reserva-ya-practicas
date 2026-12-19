@@ -68,11 +68,6 @@ drop trigger if exists al_registrarse on auth.users;
 create trigger al_registrarse after insert on auth.users
   for each row execute function public.al_registrarse();
 
--- Permisos para que la web pueda usar las tablas (desde octubre de 2026 Supabase
--- ya no los da solo: sin esto, todo daba «permission denied»)
-grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
-grant usage, select on all sequences in schema public to anon, authenticated, service_role;
-
 -- ============================================================================
 -- Reglas de acceso (RLS): cada alumna ve lo suyo; lo que cuesta clases o dinero
 -- lo cambia solo el servidor, con la clave secreta.
@@ -84,6 +79,15 @@ create table if not exists public.eventos_stripe (
   recibido  timestamptz not null default now()
 );
 alter table public.eventos_stripe enable row level security;   -- sin reglas: solo el servidor
+
+-- Permisos de la API: solo lo que hace falta, tabla a tabla.
+-- (Desde octubre de 2026 Supabase no expone solas las tablas nuevas.)
+revoke all on all tables in schema public from anon, authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant select on public.clases to anon, authenticated;
+grant select on public.reservas, public.bonos, public.facturas, public.perfiles to authenticated;
+grant update (nombre, telefono) on public.perfiles to authenticated;
 
 -- clases: el horario lo ve todo el mundo; nadie lo cambia desde la web
 alter table public.clases enable row level security;
@@ -108,8 +112,6 @@ create policy "veo mi perfil" on public.perfiles for select to authenticated usi
 drop policy if exists "edito mi perfil" on public.perfiles;
 create policy "edito mi perfil" on public.perfiles for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
-revoke update on public.perfiles from anon, authenticated;
-grant update (nombre, telefono) on public.perfiles to authenticated;
 
 -- facturas: cada alumna ve las suyas
 alter table public.facturas enable row level security;
