@@ -68,6 +68,11 @@ drop trigger if exists al_registrarse on auth.users;
 create trigger al_registrarse after insert on auth.users
   for each row execute function public.al_registrarse();
 
+-- Permisos para que la web pueda usar las tablas (desde octubre de 2026 Supabase
+-- ya no los da solo: sin esto, todo daba «permission denied»)
+grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
+
 -- ============================================================================
 -- Reglas de acceso (RLS)
 -- ============================================================================
