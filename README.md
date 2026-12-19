@@ -17,8 +17,8 @@ Lo más fácil: abre esta carpeta con Claude Code y dile «ayúdame a poner en m
 
 ### 1. Supabase (gratis)
 
-1. Crea un proyecto nuevo en [supabase.com](https://supabase.com) llamado `reserva-ya-practicas`, en una región de Europa.
-2. Ve a **SQL Editor**, pega el contenido de `supabase/esquema.sql` y pulsa **Run**. Después haz lo mismo con `supabase/datos-de-ejemplo.sql`.
+1. Crea un proyecto nuevo en [supabase.com](https://supabase.com) llamado `reserva-ya-practicas`, en una organización del **plan gratuito** y en la región **Europe**. Deja marcado «Enable Data API» y **desmarca** «Grant API access to new tables automatically» (es lo que recomienda Supabase: los permisos los da el propio esquema).
+2. Ve a **SQL Editor**, pega el contenido de `supabase/esquema.sql` y pulsa **Run**. Supabase te avisará de que una tabla se queda sin RLS: es uno de los fallos a propósito, así que pulsa **Run without RLS**. Después haz lo mismo con `supabase/datos-de-ejemplo.sql`.
 3. Ve a **Project Settings › API Keys** y apunta la dirección del proyecto, la clave publicable (`sb_publishable_…`) y la secreta (`sb_secret_…`).
 
 ### 2. Stripe en modo prueba (gratis)
@@ -43,7 +43,7 @@ Abre http://localhost:3000.
 
 ### 4. Las cuentas de prueba
 
-1. En **Entrar**, crea dos cuentas, **A** y **B**, con dos correos tuyos (sirve `tunombre+a@gmail.com` y `tunombre+b@gmail.com`). Confírmalas desde el correo. Si el correo no llega (el plan gratuito de Supabase manda muy pocos por hora), confírmalas a mano en **Authentication › Users**.
+1. En **Entrar**, crea dos cuentas, **A** y **B**, con dos correos tuyos (sirve `tunombre+a@gmail.com` y `tunombre+b@gmail.com`). Confírmalas desde el correo. Si el correo no llega (el plan gratuito de Supabase manda muy pocos por hora), confírmalas a mano en **Authentication › Users**, o desactiva «Confirm email» en **Authentication › Sign In / Providers**: en un proyecto de prácticas no pasa nada, en uno real déjalo activado.
 2. Crea una tercera para Lucía y hazla administradora. En el **SQL Editor** de Supabase:
 
 ```sql
