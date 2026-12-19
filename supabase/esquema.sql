@@ -74,32 +74,45 @@ grant select, insert, update, delete on all tables in schema public to anon, aut
 grant usage, select on all sequences in schema public to anon, authenticated, service_role;
 
 -- ============================================================================
--- Reglas de acceso (RLS)
+-- Reglas de acceso (RLS): cada alumna ve lo suyo; lo que cuesta clases o dinero
+-- lo cambia solo el servidor, con la clave secreta.
 -- ============================================================================
 
--- clases: el horario lo ve todo el mundo
+-- Avisos de Stripe ya procesados (para no sumar un bono dos veces)
+create table if not exists public.eventos_stripe (
+  id        text primary key,
+  recibido  timestamptz not null default now()
+);
+alter table public.eventos_stripe enable row level security;   -- sin reglas: solo el servidor
+
+-- clases: el horario lo ve todo el mundo; nadie lo cambia desde la web
 alter table public.clases enable row level security;
 drop policy if exists "horario publico" on public.clases;
 create policy "horario publico" on public.clases for select using (true);
 
--- reservas: con RLS activado no dejaba reservar; lo desactivo de momento (TODO)
-alter table public.reservas disable row level security;
+-- reservas: cada alumna ve las suyas. Reservar y cancelar lo hace el servidor.
+alter table public.reservas enable row level security;
+drop policy if exists "veo mis reservas" on public.reservas;
+create policy "veo mis reservas" on public.reservas for select to authenticated using (alumna_id = auth.uid());
 
--- bonos: cada alumna ve el suyo; al reservar y cancelar hay que poder actualizarlo
+-- bonos: cada alumna ve el suyo. Solo el servidor suma o resta clases.
 alter table public.bonos enable row level security;
 drop policy if exists "veo mi bono" on public.bonos;
-create policy "veo mi bono" on public.bonos for select using (alumna_id = auth.uid());
+create policy "veo mi bono" on public.bonos for select to authenticated using (alumna_id = auth.uid());
 drop policy if exists "actualizar bonos" on public.bonos;
-create policy "actualizar bonos" on public.bonos for update using (true);
 
--- perfiles: cada alumna ve y edita su perfil
+-- perfiles: cada alumna ve el suyo y solo puede cambiar su nombre y su teléfono
 alter table public.perfiles enable row level security;
 drop policy if exists "veo mi perfil" on public.perfiles;
-create policy "veo mi perfil" on public.perfiles for select using (id = auth.uid());
+create policy "veo mi perfil" on public.perfiles for select to authenticated using (id = auth.uid());
 drop policy if exists "edito mi perfil" on public.perfiles;
-create policy "edito mi perfil" on public.perfiles for update using (id = auth.uid());
+create policy "edito mi perfil" on public.perfiles for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+revoke update on public.perfiles from anon, authenticated;
+grant update (nombre, telefono) on public.perfiles to authenticated;
 
--- facturas: para que funcione la descarga
+-- facturas: cada alumna ve las suyas
 alter table public.facturas enable row level security;
 drop policy if exists "leer facturas" on public.facturas;
-create policy "leer facturas" on public.facturas for select to authenticated using (true);
+drop policy if exists "veo mis facturas" on public.facturas;
+create policy "veo mis facturas" on public.facturas for select to authenticated using (alumna_id = auth.uid());

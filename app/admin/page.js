@@ -1,16 +1,12 @@
-import { redirect } from 'next/navigation'
-import { clienteServidor, usuarioActual } from '@/lib/supabase/servidor'
 import { clienteAdmin } from '@/lib/supabase/admin'
+import { exigirUsuario, esAdmin } from '@/lib/permisos'
 import { devolverClases } from '@/app/admin/acciones'
 
 export const dynamic = 'force-dynamic'
 
 export default async function Admin() {
-  const usuario = await usuarioActual()
-  if (!usuario) redirect('/entrar')
-  const supabase = await clienteServidor()
-  const { data: yo } = await supabase.from('perfiles').select('rol').eq('id', usuario.id).single()
-  if (yo?.rol !== 'admin') return <p>Esta zona es solo para Lucía.</p>
+  const usuario = await exigirUsuario()
+  if (!(await esAdmin(usuario))) return <p>Esta zona es solo para Lucía.</p>
 
   const { data: alumnas } = await clienteAdmin().from('perfiles').select('id, nombre, telefono, plan, bonos (id, clases_restantes)')
   return (

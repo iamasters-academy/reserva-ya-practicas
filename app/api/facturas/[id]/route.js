@@ -6,7 +6,7 @@ export async function GET(request, { params }) {
 
   const { id } = await params
   const supabase = await clienteServidor()
-  const { data: f } = await supabase.from('facturas').select('*').eq('id', Number(id)).single()
+  const { data: f } = await supabase.from('facturas').select('*').eq('id', Number(id)).eq('alumna_id', usuario.id).maybeSingle()
   if (!f) return new Response('Factura no encontrada', { status: 404 })
 
   const texto = [

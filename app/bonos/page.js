@@ -21,7 +21,7 @@ export default function Bonos() {
     const r = await fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(pack),
+      body: JSON.stringify({ bono: pack.bono }),
     })
     const datos = await r.json()
     if (datos.url) window.location.href = datos.url
